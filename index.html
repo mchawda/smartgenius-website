@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>smartgenius: the AI teacher that never gives up on a child</title>
+<meta name="description" content="smartgenius is an adaptive AI teaching companion for students aged 11-16. When school didn't click, it explains STEM another way, and another, until it does.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBFBF8;
+  --grid:#E4EBF4;
+  --ink:#1D2440;
+  --ink-soft:#4A5470;
+  --hi:#FFE14D;
+  --red:#E2452D;
+  --green:#1E9E6A;
+  --card:#FFFFFF;
+  --radius:14px;
+  --display:"Bricolage Grotesque",sans-serif;
+  --body:"Instrument Sans",sans-serif;
+  --hand:"Caveat",cursive;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  color:var(--ink);
+  background:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:32px 32px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+/* red notebook margin rule */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;bottom:0;left:clamp(16px,4vw,64px);
+  width:2px;
+  background:rgba(226,69,45,.35);
+  pointer-events:none;
+  z-index:0;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,48px);position:relative;z-index:1}
+
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:4px}
+
+/* ---------- type ---------- */
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-0.01em}
+h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:800}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+.eyebrow{
+  font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--red);margin-bottom:14px;display:block;
+}
+p.lede{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--ink-soft);max-width:56ch}
+
+/* highlighter mark */
+mark{
+  background:transparent;color:inherit;position:relative;white-space:nowrap;
+  padding:0 .12em;isolation:isolate;
+}
+mark::before{
+  content:"";position:absolute;inset:12% -2% 4% -2%;
+  background:var(--hi);z-index:-1;transform:skewX(-6deg) rotate(-.6deg);
+  border-radius:3px;
+}
+/* red pen circle */
+.circled{position:relative;display:inline-block;padding:0 .1em}
+.circled svg{
+  position:absolute;inset:-18% -10%;width:120%;height:136%;overflow:visible;pointer-events:none;
+}
+.circled path{
+  fill:none;stroke:var(--red);stroke-width:3.2;stroke-linecap:round;
+  stroke-dasharray:900;stroke-dashoffset:900;
+  animation:draw 1.1s ease .7s forwards;
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* handwritten margin note */
+.note{
+  font-family:var(--hand);font-size:clamp(1.2rem,2vw,1.5rem);color:var(--red);
+  font-weight:600;line-height:1.2;transform:rotate(-3deg);display:inline-block;
+}
+
+/* ---------- nav ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(251,251,248,.88);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--grid);
+}
+.nav-in{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(20px,5vw,48px);max-width:1120px;margin:0 auto}
+.logo{font-family:var(--display);font-weight:800;font-size:1.3rem;text-decoration:none;letter-spacing:-.02em}
+.logo em{font-style:normal;position:relative}
+.logo em::before{content:"";position:absolute;inset:14% -3% 6% -3%;background:var(--hi);z-index:-1;transform:skewX(-6deg)}
+.nav-links{display:flex;gap:28px;align-items:center;list-style:none}
+.nav-links a{text-decoration:none;font-weight:500;font-size:.95rem;color:var(--ink-soft)}
+.nav-links a:hover{color:var(--ink)}
+@media(max-width:760px){.nav-links li:not(.nav-cta){display:none}}
+
+/* buttons */
+.btn{
+  display:inline-block;font-family:var(--body);font-weight:600;font-size:1rem;
+  padding:13px 26px;border-radius:999px;text-decoration:none;cursor:pointer;border:2px solid var(--ink);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(29,36,64,.18)}
+.btn-ghost{background:transparent;color:var(--ink)}
+.btn-ghost:hover{background:#fff}
+.btn-sm{padding:9px 18px;font-size:.9rem}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(64px,9vw,120px) 0 clamp(48px,6vw,88px)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,5vw,72px);align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{margin-bottom:22px}
+.hero .lede{margin-bottom:32px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero-note{margin-top:18px;display:flex;align-items:center;gap:8px}
+.hero-note .arrow{font-family:var(--hand);color:var(--red);font-size:1.4rem;transform:rotate(8deg)}
+
+/* chat card */
+.chat{
+  background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);
+  box-shadow:8px 8px 0 rgba(29,36,64,.12);
+  padding:22px;max-width:420px;margin-left:auto;
+  transform:rotate(1.2deg);
+}
+@media(max-width:900px){.chat{margin:0 auto;transform:none}}
+.chat-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px dashed var(--grid);margin-bottom:16px}
+.chat-avatar{
+  width:42px;height:42px;border-radius:50%;background:var(--hi);
+  display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.2rem;
+  border:2px solid var(--ink);
+}
+.chat-head small{display:block;color:var(--green);font-weight:600;font-size:.75rem}
+.chat-head strong{font-family:var(--display);font-size:1rem}
+.bubble{
+  padding:11px 15px;border-radius:14px;font-size:.95rem;max-width:88%;margin-bottom:12px;
+  opacity:0;transform:translateY(8px);animation:pop .45s ease forwards;
+}
+.bubble.ai{background:#F1F4FA;border-bottom-left-radius:4px}
+.bubble.student{background:var(--ink);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bubble:nth-of-type(1){animation-delay:.4s}
+.bubble:nth-of-type(2){animation-delay:1.1s}
+.bubble:nth-of-type(3){animation-delay:1.9s}
+.bubble:nth-of-type(4){animation-delay:2.7s}
+@keyframes pop{to{opacity:1;transform:translateY(0)}}
+.chat-timer{
+  margin-top:6px;display:flex;justify-content:space-between;align-items:center;
+  font-size:.8rem;color:var(--ink-soft);border-top:1px dashed var(--grid);padding-top:12px;
+}
+.chat-timer b{color:var(--red);font-variant-numeric:tabular-nums}
+
+/* ---------- ink strip ---------- */
+.strip{
+  background:var(--ink);color:#fff;
+  padding:clamp(56px,7vw,96px) 0;
+}
+.strip h2{max-width:22ch;margin-bottom:18px}
+.strip p{color:#B9C1DB;max-width:62ch;font-size:1.1rem}
+.strip mark::before{background:var(--hi)}
+.strip mark{color:var(--ink)}
+.strip mark span{position:relative;z-index:1}
+
+/* ---------- sections ---------- */
+section{padding:clamp(64px,8vw,110px) 0}
+.section-head{max-width:640px;margin-bottom:clamp(36px,5vw,56px)}
+.section-head p{color:var(--ink-soft);margin-top:14px}
+
+/* steps: a real sequence */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.step{
+  background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);
+  padding:24px 22px;position:relative;
+}
+.step .no{
+  font-family:var(--hand);color:var(--red);font-size:1.6rem;font-weight:600;
+  display:block;margin-bottom:8px;
+}
+.step h3{margin-bottom:8px}
+.step p{font-size:.95rem;color:var(--ink-soft)}
+.step .tick{position:absolute;top:18px;right:18px;color:var(--green);font-size:1.2rem;font-family:var(--hand)}
+
+/* learning styles */
+.styles-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media(max-width:760px){.styles-grid{grid-template-columns:1fr}}
+.style-card{
+  background:var(--card);border:2px solid var(--grid);border-radius:var(--radius);
+  padding:26px;transition:border-color .2s ease, transform .2s ease;
+}
+.style-card:hover{border-color:var(--ink);transform:translateY(-3px)}
+.style-card .tag{
+  display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--hi);padding:4px 10px;border-radius:6px;margin-bottom:14px;
+}
+.style-card h3{margin-bottom:8px}
+.style-card p{color:var(--ink-soft);font-size:.97rem}
+
+/* mission */
+.mission{background:var(--ink);color:#fff}
+.mission .quote{
+  font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,3.4vw,2.4rem);
+  line-height:1.3;max-width:26ch;margin-bottom:26px;
+}
+.mission .quote em{font-style:normal;color:var(--hi)}
+.mission p{color:#B9C1DB;max-width:60ch;font-size:1.08rem}
+.mission .note{color:var(--hi);margin-top:28px;transform:rotate(-2deg)}
+.mission-flex{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center}
+@media(max-width:860px){.mission-flex{grid-template-columns:1fr}}
+.mission-facts{display:grid;gap:14px}
+.fact{
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:18px 20px;
+  font-size:.97rem;color:#DDE2F1;
+}
+.fact b{color:#fff;font-family:var(--display)}
+
+/* curriculum */
+.curr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.curr-grid{grid-template-columns:1fr}}
+.curr{
+  background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);padding:26px;
+}
+.curr h3{margin-bottom:10px}
+.curr ul{list-style:none;color:var(--ink-soft);font-size:.95rem}
+.curr li{padding:6px 0;border-bottom:1px dashed var(--grid);display:flex;gap:10px;align-items:baseline}
+.curr li:last-child{border:none}
+.curr li::before{content:"✓";color:var(--green);font-weight:700}
+
+/* pricing */
+.price-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:stretch}
+@media(max-width:1000px){.price-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.price-grid{grid-template-columns:1fr}}
+.plan{
+  background:var(--card);border:2px solid var(--grid);border-radius:var(--radius);
+  padding:26px;display:flex;flex-direction:column;position:relative;
+}
+.plan.popular{border-color:var(--ink);box-shadow:8px 8px 0 rgba(29,36,64,.12)}
+.plan .flag{
+  position:absolute;top:-14px;left:22px;font-family:var(--hand);font-weight:600;
+  color:var(--red);background:var(--paper);padding:0 8px;font-size:1.1rem;transform:rotate(-2deg);
+}
+.plan h3{margin-bottom:4px}
+.plan .price{font-family:var(--display);font-weight:800;font-size:1.7rem;margin:8px 0 2px}
+.plan .per{font-size:.82rem;color:var(--ink-soft);margin-bottom:16px}
+.plan ul{list-style:none;font-size:.92rem;color:var(--ink-soft);flex:1;margin-bottom:20px}
+.plan li{padding:5px 0;display:flex;gap:9px;align-items:baseline}
+.plan li::before{content:"\2013";color:var(--red)}
+.plan .btn{text-align:center}
+
+/* free course banner */
+.banner{
+  background:var(--hi);border:2px solid var(--ink);border-radius:var(--radius);
+  padding:clamp(28px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;
+}
+.banner h3{font-size:clamp(1.2rem,2.4vw,1.6rem)}
+.banner p{color:var(--ink);opacity:.75;max-width:52ch;margin-top:6px}
+
+/* waitlist */
+.waitlist{text-align:center}
+.waitlist h2{max-width:20ch;margin:0 auto 18px}
+.waitlist p{max-width:52ch;margin:0 auto 30px;color:var(--ink-soft)}
+.wl-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.wl-form input{
+  font-family:var(--body);font-size:1rem;padding:13px 20px;border-radius:999px;
+  border:2px solid var(--ink);min-width:min(320px,80vw);background:#fff;
+}
+.wl-msg{margin-top:14px;font-family:var(--hand);font-size:1.3rem;color:var(--green);min-height:1.6em}
+
+/* footer */
+footer{border-top:1px solid var(--grid);padding:32px 0 44px;font-size:.9rem;color:var(--ink-soft)}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .logo{font-size:1.1rem}
+.foot-links{display:flex;gap:22px;list-style:none}
+.foot-links a{text-decoration:none}
+.foot-links a:hover{color:var(--ink)}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  .bubble{opacity:1;transform:none}
+  .circled path{stroke-dashoffset:0}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="nav-in">
+    <a class="logo" href="#top">smart<em>genius</em></a>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#mission">Mission</a></li>
+      <li><a href="#curriculum">Curriculum</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li class="nav-cta"><a class="btn btn-primary btn-sm" href="#waitlist">Join the waitlist</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Adaptive intelligence · Ages 11–16 · STEM</span>
+      <h1>School didn't click today? That's where we <span class="circled">begin<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M14,30 C10,10 60,4 90,10 C116,15 114,42 88,50 C60,58 16,54 12,36 C10,26 30,14 58,12"/></svg></span>.</h1>
+      <p class="lede">smartgenius is an AI teacher that explains maths, physics, chemistry, biology and computer science <mark>another way, and another,</mark> until your child understands. It adapts to how they learn, and it never gets tired.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <div class="hero-note">
+        <span class="arrow">↳</span>
+        <span class="note">free AI fundamentals course for every child, ages 5–16</span>
+      </div>
+    </div>
+
+    <div class="chat" role="img" aria-label="Example conversation: the AI asks what Alex learned today, Alex says they didn't understand algebra, and the AI offers to explain it a different way.">
+      <div class="chat-head">
+        <div class="chat-avatar" aria-hidden="true">g</div>
+        <div>
+          <strong>genius</strong>
+          <small>● always here</small>
+        </div>
+      </div>
+      <div class="bubble ai">Hi Alex! How was school today? What did you learn?</div>
+      <div class="bubble student">we did algebra… I didn't really get it 😩</div>
+      <div class="bubble ai">No worries. Your teacher showed it with formulas. Let's try it with a balance scale instead. Ready?</div>
+      <div class="bubble student">ok let's go</div>
+      <div class="chat-timer">
+        <span>Focus session</span>
+        <b>25:00</b>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap reveal">
+    <span class="eyebrow" style="color:var(--hi)">The problem</span>
+    <h2>One teacher. Thirty students. One way of explaining.</h2>
+    <p>Every classroom teaches at a single pace, in a single style. When a concept doesn't land, the lesson moves on anyway, and the gap grows quietly. smartgenius exists for the moment after school, when a student says <mark><span>"I didn't understand"</span></mark> and actually gets help.</p>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">How a session works</span>
+      <h2>Twenty-five minutes that undo a bad lesson</h2>
+      <p>Every session follows the same rhythm: a Pomodoro of focused, adaptive teaching with a real check that it worked.</p>
+    </div>
+    <div class="steps">
+      <article class="step reveal">
+        <span class="no">1.</span>
+        <h3>Check in</h3>
+        <p>"What did you learn today?" Your child tells genius what didn't make sense in class, by voice, like talking to a friend.</p>
+      </article>
+      <article class="step reveal">
+        <span class="no">2.</span>
+        <h3>Teach it their way</h3>
+        <p>genius explains the concept in the style that fits your child: diagrams, spoken examples, or hands-on problems.</p>
+      </article>
+      <article class="step reveal">
+        <span class="no">3.</span>
+        <h3>Try another way</h3>
+        <p>Still fuzzy? It doesn't repeat itself louder. It switches method entirely, as many times as it takes.</p>
+        <span class="tick" aria-hidden="true">✓✓</span>
+      </article>
+      <article class="step reveal">
+        <span class="no">4.</span>
+        <h3>Prove it stuck</h3>
+        <p>A short, gamified quiz and a few probing questions confirm real understanding, then a five-minute break, well earned.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Adaptive teaching</span>
+      <h2>Four ways to explain everything</h2>
+      <p>A quick assessment when your child joins tells genius how they learn best. Then every lesson starts there, and switches freely when needed.</p>
+    </div>
+    <div class="styles-grid">
+      <article class="style-card reveal">
+        <span class="tag">Visual</span>
+        <h3>See it</h3>
+        <p>Animated diagrams and step-by-step drawings. Fractions become pizza slices; forces become arrows you can watch.</p>
+      </article>
+      <article class="style-card reveal">
+        <span class="tag">Auditory</span>
+        <h3>Hear it</h3>
+        <p>Spoken explanations with stories and analogies, in a natural voice that answers follow-up questions instantly.</p>
+      </article>
+      <article class="style-card reveal">
+        <span class="tag">Reading / writing</span>
+        <h3>Read it</h3>
+        <p>Clear written walkthroughs and worked examples your child can move through at their own pace.</p>
+      </article>
+      <article class="style-card reveal">
+        <span class="tag">Kinesthetic</span>
+        <h3>Do it</h3>
+        <p>Interactive problems where they drag, build and solve, learning by getting their hands on the concept.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="mission" id="mission">
+  <div class="wrap mission-flex">
+    <div class="reveal">
+      <span class="eyebrow" style="color:var(--hi)">Why we're building this</span>
+      <p class="quote">Imagine a child in rural India, Kenya, or Brazil with a mentor that adapts to how they learn, speaks their language, and never gets tired. That isn't tutoring. <em>That's an equaliser.</em></p>
+      <p>Education is how humans increase their capability. Today, the quality of a child's education depends on where they were born and what their parents can afford. Trustworthy, adaptive intelligence can change that: one student at a time, starting now.</p>
+      <span class="note">why smartgenius exists</span>
+    </div>
+    <div class="mission-facts reveal">
+      <div class="fact"><b>Never tired.</b> A great human tutor has 20 hours a week. genius has all of them.</div>
+      <div class="fact"><b>Never judges.</b> Students can ask the same question ten times without embarrassment.</div>
+      <div class="fact"><b>Built to expand.</b> English first. 25+ languages on the roadmap, because the mission is global.</div>
+    </div>
+  </div>
+</section>
+
+<section id="curriculum">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Curriculum</span>
+      <h2>Aligned with what's on tomorrow's test</h2>
+      <p>Full STEM coverage for ages 11–16, mapped to the standards your child's school actually follows.</p>
+    </div>
+    <div class="curr-grid">
+      <article class="curr reveal">
+        <h3>Subjects</h3>
+        <ul>
+          <li>Mathematics</li>
+          <li>Physics</li>
+          <li>Chemistry</li>
+          <li>Biology</li>
+          <li>Computer science</li>
+        </ul>
+      </article>
+      <article class="curr reveal">
+        <h3>Standards</h3>
+        <ul>
+          <li>Common Core (US)</li>
+          <li>GCSE (UK)</li>
+          <li>International Baccalaureate</li>
+        </ul>
+      </article>
+      <article class="curr reveal">
+        <h3>For parents</h3>
+        <ul>
+          <li>Progress reports you can read</li>
+          <li>Session summaries after every study block</li>
+          <li>Built for COPPA &amp; GDPR compliance</li>
+          <li>Voice data never stored after a session</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Pricing</span>
+      <h2>Less than one hour of private tutoring</h2>
+      <p>Final prices land at launch. Waitlist members get founding-member pricing, locked in for life.</p>
+    </div>
+    <div class="price-grid">
+      <article class="plan reveal">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <div class="per">forever</div>
+        <ul>
+          <li>AI fundamentals course (ages 5–16)</li>
+          <li>1–2 sessions a day</li>
+          <li>Basic avatar options</li>
+        </ul>
+        <a class="btn btn-ghost" href="#waitlist">Start free</a>
+      </article>
+      <article class="plan popular reveal">
+        <span class="flag">most families pick this</span>
+        <h3>Standard</h3>
+        <div class="price">TBA</div>
+        <div class="per">per month</div>
+        <ul>
+          <li>Unlimited sessions</li>
+          <li>All five STEM subjects</li>
+          <li>Full avatar customisation</li>
+          <li>Progress tracking</li>
+        </ul>
+        <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
+      </article>
+      <article class="plan reveal">
+        <h3>Premium</h3>
+        <div class="price">TBA</div>
+        <div class="per">per month</div>
+        <ul>
+          <li>Everything in Standard</li>
+          <li>Advanced learning analytics</li>
+          <li>Priority AI response</li>
+          <li>Early access to new features</li>
+        </ul>
+        <a class="btn btn-ghost" href="#waitlist">Join the waitlist</a>
+      </article>
+      <article class="plan reveal">
+        <h3>Family</h3>
+        <div class="price">TBA</div>
+        <div class="per">3–5 students</div>
+        <ul>
+          <li>Up to five student accounts</li>
+          <li>One shared parent dashboard</li>
+          <li>Volume discount</li>
+        </ul>
+        <a class="btn btn-ghost" href="#waitlist">Join the waitlist</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="banner reveal">
+      <div>
+        <h3>Free for everyone: AI fundamentals for kids</h3>
+        <p>A short course that teaches children aged 5–16 what AI is, how it works, and how to use it well. No subscription needed. Ever.</p>
+      </div>
+      <a class="btn btn-primary" href="#waitlist">Get the free course</a>
+    </div>
+  </div>
+</section>
+
+<section class="waitlist" id="waitlist">
+  <div class="wrap reveal">
+    <span class="eyebrow">Early access</span>
+    <h2>Be there when <mark>genius</mark> opens its doors</h2>
+    <p>Launching soon. Join the waitlist for founding-member pricing and first access to the beta.</p>
+    <form class="wl-form" id="wlForm" novalidate>
+      <label for="wlEmail" style="position:absolute;left:-9999px">Your email address</label>
+      <input id="wlEmail" type="email" name="email" placeholder="you@example.com" required autocomplete="email">
+      <button class="btn btn-primary" type="submit">Join the waitlist</button>
+    </form>
+    <div class="wl-msg" id="wlMsg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a class="logo" href="#top">smart<em>genius</em></a>
+    <ul class="foot-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#mission">Mission</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="mailto:hello@smartgenius.app">Contact</a></li>
+    </ul>
+    <span>© 2026 smartgenius · Built for every learner, everywhere</span>
+  </div>
+</footer>
+
+<script>
+// scroll reveal
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// waitlist form (front-end only; connect to your backend / form service)
+const form = document.getElementById('wlForm');
+const msg = document.getElementById('wlMsg');
+form.addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const email = document.getElementById('wlEmail');
+  if(!email.value || !email.checkValidity()){
+    msg.style.color = 'var(--red)';
+    msg.textContent = 'That email doesn\u2019t look right. Check it and try again.';
+    email.focus();
+    return;
+  }
+  // TODO: send email.value to your waitlist endpoint (e.g. Supabase, Formspree, Mailchimp)
+  msg.style.color = 'var(--green)';
+  msg.textContent = 'You\u2019re on the list! We\u2019ll email you before launch. ✓';
+  form.reset();
+});
+
+// pomodoro tick in hero card (cosmetic)
+const timer = document.querySelector('.chat-timer b');
+if(timer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let s = 25*60;
+  setInterval(()=>{ s = s>0 ? s-1 : 25*60;
+    timer.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  },1000);
+}
+</script>
+</body>
+</html>
